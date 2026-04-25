@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard: Etapa Ágrafa - Paleolítico vs. Neolítico</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #0f172a; color: #e2e8f0; }
+        
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+        
+        .paleo-gradient { background: linear-gradient(135deg, #78716c 0%, #57534e 50%, #44403c 100%); }
+        .neo-gradient { background: linear-gradient(135deg, #b45309 0%, #92400e 50%, #78350f 100%); }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
+        }
+        
+        .timeline-dot {
+            transition: all 0.3s;
+        }
+        .timeline-dot:hover {
+            transform: scale(1.3);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.6);
+        }
+        
+        .progress-bar {
+            transition: width 1.5s ease-out;
+        }
+        
+        .tab-active {
+            border-bottom: 3px solid #f59e0b;
+            color: #fbbf24;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(245, 158, 11, 0.2); }
+            50% { box-shadow: 0 0 20px rgba(245, 158, 11, 0.4); }
+        }
+        .pulse-glow { animation: pulse-glow 3s infinite; }
+        
+        .comparison-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(to right, #78716c 0%, #78716c 50%, #b45309 50%, #b45309 100%);
+            border-radius: 4px;
+            outline: none;
+        }
+        .comparison-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: #fbbf24;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+        }
+        
+        .icon-box {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+        
+        .feature-card {
+            background: linear-gradient(145deg, rgba(30,41,59,0.9), rgba(15,23,42,0.9));
+            border: 1px solid rgba(148,163,184,0.1);
+        }
+
+        .concept-box {
+            background: linear-gradient(135deg, rgba(30,41,59,0.95), rgba(51,65,85,0.8));
+            border-left: 4px solid #f59e0b;
+        }
+    </style>
+</head>
+<body class="min-h-screen overflow-x-hidden">
+
+    <!-- Header -->
+    <header class="fixed top-0 w-full z-50 glass-panel border-b border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-500 to-orange-700 flex items-center justify-center text-lg font-bold">🌍</div>
+                <div>
+                    <h1 class="text-xl font-bold text-amber-400">Etapa Ágrafa Interactiva</h1>
+                    <p class="text-xs text-slate-400">Paleolítico vs. Neolítico · Geografía · Nivel Secundario</p>
+                </div>
+            </div>
+            <div class="flex gap-2 flex-wrap justify-end">
+                <button onclick="showSection('concepto')" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-medium transition" id="btn-concepto">¿Qué es?</button>
+                <button onclick="showSection('comparador')" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-medium transition" id="btn-comparador">Comparador</button>
+                <button onclick="showSection('transicion')" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-medium transition" id="btn-transicion">Simulador</button>
+                <button onclick="showSection('datos')" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-medium transition" id="btn-datos">Datos</button>
+                <button onclick="showSection('timeline')" class="px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-sm font-medium transition" id="btn-timeline">Línea de Tiempo</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-20 pb-10 px-4 max-w-7xl mx-auto">
+
+        <!-- SECCIÓN CONCEPTO: ¿POR QUÉ "ETAPA ÁGRAFA"? -->
+        <section id="concepto" class="space-y-6">
+            <div class="concept-box rounded-2xl p-6 mt-4">
+                <div class="flex items-start gap-4 mb-4">
+                    <div class="w-12 h-12 rounded-full bg-amber-900/50 flex items-center justify-center text-2xl shrink-0">📜</div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-amber-400 mb-1">¿Por qué decimos "Etapa Ágrafa"?</h2>
+                        <p class="text-amber-200/70 text-sm italic">Reflexión epistemológica para el aula</p>
+                    </div>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="bg-red-900/20 border border-red-800/50 rounded-xl p-4">
+                            <h3 class="font-bold text-red-400 mb-2 flex items-center gap-2">
+                                <span>❌</span> El problema con "Prehistoria"
+                            </h3>
+                            <ul class="space-y-2 text-sm text-slate-300">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-red-400 mt-0.5">•</span>
+                                    <span><strong>Jerarquía implícita:</strong> El prefijo "pre-" sugiere algo <em>anterior e inferior</em> a la historia "verdadera"</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-red-400 mt-0.5">•</span>
+                                    <span><strong>Colonialismo epistémico:</strong> Heredado del evolucionismo del siglo XIX (Lubbock, Morgan) que clasificaba culturas en "salvaje-bárbara-civilizada"</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-red-400 mt-0.5">•</span>
+                                    <span><strong>Negación de historicidad:</strong> Implica que pueblos sin escritura no tienen historia propia ni capacidad de transformación social</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-red-400 mt-0.5">•</span>
+                                    <span><strong>Eurocentrismo:</strong> El umbral es la escritura mesopotámica, ignorando otras formas de registro y memoria</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-emerald-900/20 border border-emerald-800/50 rounded-xl p-4">
+                            <h3 class="font-bold text-emerald-400 mb-2 flex items-center gap-2">
+                                <span>✓</span> Ventajas de "Etapa Ágrafa"
+                            </h3>
+                            <ul class="space-y-2 text-sm text-slate-300">
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-400 mt-0.5">•</span>
+                                    <span><strong>Neutral descriptivo:</strong> "Ágrafa" = sin escritura. Describe una condición técnica, no una inferioridad cultural</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-400 mt-0.5">•</span>
+                                    <span><strong>Historicidad reconocida:</strong> Estas sociedades <em>sí tienen historia</em>: transformaciones, migraciones, innovaciones, conflictos. Solo la transmiten de otra forma</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-400 mt-0.5">•</span>
+                                    <span><strong>Fuentes válidas:</strong> Arqueología, antropología, genética, lingüística histórica y etnohistoria permiten reconstruir sus procesos históricos</span>
+                                </li>
+                                <li class="flex items-start gap-2">
+                                    <span class="text-emerald-400 mt-0.5">•</span>
+                                    <span><strong>Memoria plural:</strong> Reconoce la tradición oral, el arte rupestre, la tecnología lítica y las prácticas funerarias como <em>fuentes históricas legítimas</em></span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 bg-slate-800/50 rounded-xl p-5 border border-slate-700">
+                    <h3 class="font-bold text-amber-300 mb-3 text-lg">🧠 Para pensar con los alumnos</h3>
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="bg-slate-900/50 rounded-lg p-4">
+                            <p class="text-sm text-slate-300 mb-2"><strong>Pregunta 1:</strong> ¿Un pueblo que no escribe es "ahistórico" o simplemente tiene otra forma de registrar su pasado?</p>
+                            <p class="text-xs text-amber-400/70 italic">Ejemplo: Los pueblos originarios de América preservaron siglos de historia oral antes del contacto europeo</p>
+                        </div>
+                        <div class="bg-slate-900/50 rounded-lg p-4">
+                            <p class="text-sm text-slate-300 mb-2"><strong>Pregunta 2:</strong> ¿La escritura es "progreso" o simplemente una tecnología más entre muchas?</p>
+                            <p class="text-xs text-amber-400/70 italic">Reflexión: La escritura permite control estatal y desigualdad, no solo "memoria"</p>
+                        </div>
+                        <div class="bg-slate-900/50 rounded-lg p-4">
+                            <p class="text-sm text-slate-300 mb-2"><strong>Pregunta 3:</strong> ¿Qué <span class="text-amber-400 font-bold">perdemos</span> si llamamos "prehistoria" a 2.5 millones de años de transformaciones humanas?</p>
+                            <p class="text-xs text-amber-400/70 italic">Concepto: La etapa ágrafa contiene el 99% del tiempo de existencia de nuestra especie</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 p-4 bg-indigo-900/20 border border-indigo-800/50 rounded-xl">
+                    <p class="text-sm text-indigo-200">
+                        <strong>💡 Nota para docentes:</strong> En este dashboard utilizamos "Etapa Ágrafa" para referirnos al período que tradicionalmente se llamaba "Prehistoria". Los términos "Paleolítico" y "Neolítico" se mantienen como categorías arqueológicas válidas (basadas en tecnología lítica), pero reconociendo que ambas etapas tienen historia plena.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Fuentes de la Etapa Ágrafa -->
+            <div class="glass-panel rounded-2xl p-6">
+                <h2 class="text-xl font-bold text-amber-400 mb-4">🔍 Fuentes para estudiar la Etapa Ágrafa</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700 card-hover">
+                        <div class="text-3xl mb-2">🏺</div>
+                        <h4 class="font-bold text-slate-200 mb-1">Arqueología</h4>
+                        <p class="text-xs text-slate-400">Herramientas, restos óseos, estructuras de vivienda, cerámica, metalurgia</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700 card-hover">
+                        <div class="text-3xl mb-2">🧬</div>
+                        <h4 class="font-bold text-slate-200 mb-1">Genética</h4>
+                        <p class="text-xs text-slate-400">ADN antiguo, migraciones poblacionales, domesticación de especies</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700 card-hover">
+                        <div class="text-3xl mb-2">🎨</div>
+                        <h4 class="font-bold text-slate-200 mb-1">Arte Rupestre</h4>
+                        <p class="text-xs text-slate-400">Pinturas, grabados, esculturas. Narrativas visuales de caza, rituales, cosmología</p>
+                    </div>
+                    <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700 card-hover">
+                        <div class="text-3xl mb-2">🗣️</div>
+                        <h4 class="font-bold text-slate-200 mb-1">Tradición Oral</h4>
+                        <p class="text-xs text-slate-400">Mitos, genealogías, cantos. Memoria transmitida generacionalmente (vigente en pueblos actuales)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN COMPARADOR -->
+        <section id="comparador" class="hidden space-y-6">
+            
+            <!-- Hero Comparativo -->
+            <div class="grid md:grid-cols-2 gap-4 mt-4">
+                <!-- Paleolítico -->
+                <div class="paleo-gradient rounded-2xl p-6 card-hover relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-10 -mt-10"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="text-4xl">🪨</span>
+                            <div>
+                                <h2 class="text-2xl font-bold text-stone-100">Paleolítico</h2>
+                                <p class="text-stone-300 text-sm">2.500.000 a.C. - 10.000 a.C.</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-2 text-stone-200">
+                                <span class="w-2 h-2 bg-stone-400 rounded-full"></span>
+                                <span class="text-sm">Cazadores-recolectores nómadas</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-stone-200">
+                                <span class="w-2 h-2 bg-stone-400 rounded-full"></span>
+                                <span class="text-sm">Economía de subsistencia</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-stone-200">
+                                <span class="w-2 h-2 bg-stone-400 rounded-full"></span>
+                                <span class="text-sm">Sociedad igualitaria</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Neolítico -->
+                <div class="neo-gradient rounded-2xl p-6 card-hover relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-10 -mt-10"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="text-4xl">🌾</span>
+                            <div>
+                                <h2 class="text-2xl font-bold text-amber-100">Neolítico</h2>
+                                <p class="text-amber-200 text-sm">10.000 a.C. - 3.000 a.C.</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-2 text-amber-100">
+                                <span class="w-2 h-2 bg-amber-400 rounded-full"></span>
+                                <span class="text-sm">Agricultores y ganaderos sedentarios</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-amber-100">
+                                <span class="w-2 h-2 bg-amber-400 rounded-full"></span>
+                                <span class="text-sm">Economía productiva con excedentes</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-amber-100">
+                                <span class="w-2 h-2 bg-amber-400 rounded-full"></span>
+                                <span class="text-sm">Sociedad con jerarquías y especialización</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjetas Comparativas Detalladas -->
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                
+                <!-- Economía -->
+                <div class="feature-card rounded-xl p-5 card-hover">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="icon-box bg-emerald-900/50 text-emerald-400 text-2xl">💰</div>
+                        <h3 class="font-bold text-lg text-emerald-300">Economía</h3>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="border-l-2 border-stone-600 pl-3">
+                            <p class="text-xs text-stone-400 uppercase font-bold mb-1">Paleolítico</p>
+                            <p class="text-sm text-slate-300">Caza, pesca y recolección. Consumo inmediato. Sin acumulación.</p>
+                            <div class="mt-2 h-2 bg-stone-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-stone-600 w-[20%]"></div>
+                            </div>
+                            <p class="text-xs text-stone-500 mt-1">Productividad: Baja</p>
+                        </div>
+                        <div class="border-l-2 border-amber-600 pl-3">
+                            <p class="text-xs text-amber-400 uppercase font-bold mb-1">Neolítico</p>
+                            <p class="text-sm text-slate-300">Agricultura y ganadería. Excedentes permiten trueque y acumulación.</p>
+                            <div class="mt-2 h-2 bg-stone-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-amber-600 w-[75%]"></div>
+                            </div>
+                            <p class="text-xs text-amber-500 mt-1">Productividad: Alta</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vivienda -->
+                <div class="feature-card rounded-xl p-5 card-hover">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="icon-box bg-blue-900/50 text-blue-400 text-2xl">🏠</div>
+                        <h3 class="font-bold text-lg text-blue-300">Vivienda</h3>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="border-l-2 border-stone-600 pl-3">
+                            <p class="text-xs text-stone-400 uppercase font-bold mb-1">Paleolítico</p>
+                            <p class="text-sm text-slate-300">Cuevas, abrigos rocosos, chozas temporales de huesos y pieles.</p>
+                            <div class="flex gap-2 mt-2">
+                                <span class="px-2 py-1 bg-stone-800 rounded text-xs text-stone-400">Temporal</span>
+                                <span class="px-2 py-1 bg-stone-800 rounded text-xs text-stone-400">Nómada</span>
+                            </div>
+                        </div>
+                        <div class="border-l-2 border-amber-600 pl-3">
+                            <p class="text-xs text-amber-400 uppercase font-bold mb-1">Neolítico</p>
+                            <p class="text-sm text-slate-300">Casas de adobe, madera y piedra. Asentamientos permanentes con calles.</p>
+                            <div class="flex gap-2 mt-2">
+                                <span class="px-2 py-1 bg-amber-900/30 rounded text-xs text-amber-400">Permanente</span>
+                                <span class="px-2 py-1 bg-amber-900/30 rounded text-xs text-amber-400">Sedentario</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tecnología -->
+                <div class="feature-card rounded-xl p-5 card-hover">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="icon-box bg-purple-900/50 text-purple-400 text-2xl">🔧</div>
+                        <h3 class="font-bold text-lg text-purple-300">Tecnología</h3>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="border-l-2 border-stone-600 pl-3">
+                            <p class="text-xs text-stone-400 uppercase font-bold mb-1">Paleolítico</p>
+                            <ul class="text-sm text-slate-300 space-y-1">
+                                <li>• Piedra tallada (lascada)</li>
+                                <li>• Fuego dominado</li>
+                                <li>• Armas de madera y hueso</li>
+                            </ul>
+                        </div>
+                        <div class="border-l-2 border-amber-600 pl-3">
+                            <p class="text-xs text-amber-400 uppercase font-bold mb-1">Neolítico</p>
+                            <ul class="text-sm text-slate-300 space-y-1">
+                                <li>• Piedra pulida y pulimentada</li>
+                                <li>• Arcilla y cerámica</li>
+                                <li>• Hacha de tracción, arado, telar</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Organización Social -->
+                <div class="feature-card rounded-xl p-5 card-hover">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="icon-box bg-rose-900/50 text-rose-400 text-2xl">👥</div>
+                        <h3 class="font-bold text-lg text-rose-300">Organización Social</h3>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="border-l-2 border-stone-600 pl-3">
+                            <p class="text-xs text-stone-400 uppercase font-bold mb-1">Paleolítico</p>
+                            <p class="text-sm text-slate-300">Bandas pequeñas (20-50 personas). Igualdad total. Sin jefes.</p>
+                            <div class="mt-2 flex items-center gap-2">
+                                <div class="flex -space-x-2">
+                                    <div class="w-6 h-6 rounded-full bg-stone-600"></div>
+                                    <div class="w-6 h-6 rounded-full bg-stone-500"></div>
+                                    <div class="w-6 h-6 rounded-full bg-stone-400"></div>
+                                </div>
+                                <span class="text-xs text-stone-500">~30 personas</span>
+                            </div>
+                        </div>
+                        <div class="border-l-2 border-amber-600 pl-3">
+                            <p class="text-xs text-amber-400 uppercase font-bold mb-1">Neolítico</p>
+                            <p class="text-sm text-slate-300">Tribus y aldeas (100-1000+). Jefes, chamanes, especialistas.</p>
+                            <div class="mt-2 flex items-center gap-2">
+                                <div class="flex -space-x-2">
+                                    <div class="w-8 h-8 rounded-full bg-amber-700 border-2 border-amber-500"></div>
+                                    <div class="w-6 h-6 rounded-full bg-amber-600"></div>
+                                    <div class="w-6 h-6 rounded-full bg-amber-500"></div>
+                                    <div class="w-6 h-6 rounded-full bg-amber-400"></div>
+                                    <div class="w-6 h-6 rounded-full bg-amber-300"></div>
+                                </div>
+                                <span class="text-xs text-amber-500">500+ personas</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Demografía -->
+                <div class="feature-card rounded-xl p-5 card-hover">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="icon-box bg-cyan-900/50 text-cyan-400 text-2xl">📈</div>
+                        <h3 class="font-bold text-lg text-cyan-300">Crecimiento Demográfico</h3>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="border-l-2 border-stone-600 pl-3">
+                            <p class="text-xs text-stone-400 uppercase font-bold mb-1">Paleolítico</p>
+                            <p class="text-sm text-slate-300">Crecimiento casi nulo. Alta mortalidad infantil. Esperanza de vida ~25 años.</p>
+                            <div class="mt-2 h-2 bg-stone-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-stone-600 w-[5%]"></div>
+                            </div>
+                        </div>
+                        <div class="border-l-2 border-amber-600 pl-3">
+                            <p class="text-xs text-amber-400 uppercase font-bold mb-1">Neolítico</p>
+                            <p class="text-sm text-slate-300">Crecimiento exponencial. Mejor alimentación. Esperanza de vida ~35 años.</p>
+                            <div class="mt-2 h-2 bg-stone-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-amber-600 w-[60%]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alimentación -->
+                <div class="feature-card rounded-xl p-5 card-hover">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="icon-box bg-orange-900/50 text-orange-400 text-2xl">🍖</div>
+                        <h3 class="font-bold text-lg text-orange-300">Alimentación</h3>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="border-l-2 border-stone-600 pl-3">
+                            <p class="text-xs text-stone-400 uppercase font-bold mb-1">Paleolítico</p>
+                            <p class="text-sm text-slate-300">Variedad alta pero inestable. Carne de caza, frutos, raíces, pescado.</p>
+                            <div class="flex gap-1 mt-2 flex-wrap">
+                                <span class="px-2 py-1 bg-stone-800 rounded text-xs">🦌 Venado</span>
+                                <span class="px-2 py-1 bg-stone-800 rounded text-xs">🐟 Pescado</span>
+                                <span class="px-2 py-1 bg-stone-800 rounded text-xs">🫐 Frutos</span>
+                            </div>
+                        </div>
+                        <div class="border-l-2 border-amber-600 pl-3">
+                            <p class="text-xs text-amber-400 uppercase font-bold mb-1">Neolítico</p>
+                            <p class="text-sm text-slate-300">Dieta basada en cereales, legumbres y carne doméstica. Más estable pero menos variada.</p>
+                            <div class="flex gap-1 mt-2 flex-wrap">
+                                <span class="px-2 py-1 bg-amber-900/30 rounded text-xs">🌾 Trigo</span>
+                                <span class="px-2 py-1 bg-amber-900/30 rounded text-xs">🐄 Vacas</span>
+                                <span class="px-2 py-1 bg-amber-900/30 rounded text-xs">🐑 Ovejas</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN SIMULADOR DE TRANSICIÓN -->
+        <section id="transicion" class="hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-6 mt-4">
+                <h2 class="text-2xl font-bold text-amber-400 mb-2">🔄 Simulador: La Revolución Agrícola</h2>
+                <p class="text-slate-400 mb-6">Mové el slider para ver cómo una comunidad humana se transforma de la Etapa Ágrafa Paleolítica a la Ágrafa Neolítica</p>
+                
+                <div class="mb-8">
+                    <input type="range" min="0" max="100" value="0" class="comparison-slider" id="transitionSlider" oninput="updateTransition(this.value)">
+                    <div class="flex justify-between text-xs text-slate-500 mt-2">
+                        <span>100% Paleolítico (Cazadores)</span>
+                        <span id="transitionLabel" class="text-amber-400 font-bold">Transición: 0%</span>
+                        <span>100% Neolítico (Agricultores)</span>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6" id="transitionCards">
+                    <!-- Se actualiza con JS -->
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="glass-panel rounded-xl p-5">
+                    <h3 class="font-bold text-lg text-emerald-300 mb-3">Ventajas del Neolítico</h3>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-400 mt-0.5">✓</span>
+                            <span><strong>Seguridad alimentaria:</strong> No dependen de la caza exitosa</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-400 mt-0.5">✓</span>
+                            <span><strong>Sedentarismo:</strong> Permite acumular bienes y construir refugios duraderos</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-400 mt-0.5">✓</span>
+                            <span><strong>Especialización:</strong> Surgen artesanos, sacerdotes, líderes</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-emerald-400 mt-0.5">✓</span>
+                            <span><strong>Crecimiento poblacional:</strong> Más alimento = más habitantes</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="glass-panel rounded-xl p-5">
+                    <h3 class="font-bold text-lg text-rose-300 mb-3">Desventajas / Costos</h3>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li class="flex items-start gap-2">
+                            <span class="text-rose-400 mt-0.5">⚠</span>
+                            <span><strong>Desigualdad:</strong> Aparecen clases sociales y acumulación de riqueza</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-rose-400 mt-0.5">⚠</span>
+                            <span><strong>Enfermedades:</strong> Sedentarismo + animales = epidemias (zoonosis)</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-rose-400 mt-0.5">⚠</span>
+                            <span><strong>Trabajo más duro:</strong> Jornadas laborales más largas que la caza-recolección</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-rose-400 mt-0.5">⚠</span>
+                            <span><strong>Guerras:</strong> Se pelea por tierras fértiles y recursos acumulados</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN DATOS Y GRÁFICOS -->
+        <section id="datos" class="hidden space-y-6">
+            <div class="grid md:grid-cols-2 gap-6 mt-4">
+                <div class="glass-panel rounded-xl p-5">
+                    <h3 class="font-bold text-lg text-cyan-300 mb-4">Crecimiento Poblacional Estimado</h3>
+                    <canvas id="popChart" height="250"></canvas>
+                </div>
+                <div class="glass-panel rounded-xl p-5">
+                    <h3 class="font-bold text-lg text-purple-300 mb-4">Complejidad Social</h3>
+                    <canvas id="socialChart" height="250"></canvas>
+                </div>
+            </div>
+            
+            <!-- ESPECIALIZACIÓN LABORAL COMPARATIVA -->
+            <div class="glass-panel rounded-xl p-6">
+                <h3 class="font-bold text-lg text-amber-300 mb-2">🔨 Especialización Laboral: Comparación</h3>
+                <p class="text-sm text-slate-400 mb-4">Cómo cambia la división del trabajo entre la Etapa Ágrafa Paleolítica y la Etapa Ágrafa Neolítica</p>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="bg-stone-900/50 rounded-xl p-4 border border-stone-700">
+                        <h4 class="text-center font-bold text-stone-300 mb-3">Paleolítico Superior</h4>
+                        <canvas id="workChartPaleo" height="220"></canvas>
+                        <p class="text-xs text-stone-500 mt-2 text-center">95% de la población se dedica a cazar y recolectar</p>
+                    </div>
+                    <div class="bg-amber-900/20 rounded-xl p-4 border border-amber-800/50">
+                        <h4 class="text-center font-bold text-amber-300 mb-3">Neolítico Avanzado</h4>
+                        <canvas id="workChartNeo" height="220"></canvas>
+                        <p class="text-xs text-amber-500/70 mt-2 text-center">Aparecen agricultores, artesanos, sacerdotes y guerreros especializados</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="glass-panel rounded-xl p-5">
+                    <h3 class="font-bold text-lg text-emerald-300 mb-4">Tipos de Alimentación (%)</h3>
+                    <canvas id="foodChart" height="250"></canvas>
+                </div>
+                <div class="glass-panel rounded-xl p-5">
+                    <h3 class="font-bold text-lg text-rose-300 mb-4">Impacto en la Salud</h3>
+                    <canvas id="healthChart" height="250"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-xl p-6">
+                <h3 class="font-bold text-lg text-amber-300 mb-4">📊 Tabla Comparativa de Datos</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-700">
+                                <th class="text-left py-3 px-4 text-slate-400">Indicador</th>
+                                <th class="text-center py-3 px-4 text-stone-400">Paleolítico</th>
+                                <th class="text-center py-3 px-4 text-amber-400">Neolítico</th>
+                                <th class="text-center py-3 px-4 text-emerald-400">Variación</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-slate-300">
+                            <tr class="border-b border-slate-800 hover:bg-slate-800/50">
+                                <td class="py-3 px-4">Tamaño de grupo</td>
+                                <td class="text-center py-3 px-4">20-50</td>
+                                <td class="text-center py-3 px-4">100-1.000+</td>
+                                <td class="text-center py-3 px-4 text-emerald-400">+900%</td>
+                            </tr>
+                            <tr class="border-b border-slate-800 hover:bg-slate-800/50">
+                                <td class="py-3 px-4">Horas de trabajo/día</td>
+                                <td class="text-center py-3 px-4">4-6</td>
+                                <td class="text-center py-3 px-4">8-10</td>
+                                <td class="text-center py-3 px-4 text-rose-400">+66%</td>
+                            </tr>
+                            <tr class="border-b border-slate-800 hover:bg-slate-800/50">
+                                <td class="py-3 px-4">Esperanza de vida</td>
+                                <td class="text-center py-3 px-4">~25 años</td>
+                                <td class="text-center py-3 px-4">~35 años</td>
+                                <td class="text-center py-3 px-4 text-emerald-400">+40%</td>
+                            </tr>
+                            <tr class="border-b border-slate-800 hover:bg-slate-800/50">
+                                <td class="py-3 px-4">Densidad poblacional</td>
+                                <td class="text-center py-3 px-4">0.01/km²</td>
+                                <td class="text-center py-3 px-4">1-5/km²</td>
+                                <td class="text-center py-3 px-4 text-emerald-400">+10.000%</td>
+                            </tr>
+                            <tr class="border-b border-slate-800 hover:bg-slate-800/50">
+                                <td class="py-3 px-4">Enfermedades (tipos)</td>
+                                <td class="text-center py-3 px-4">Pocas</td>
+                                <td class="text-center py-3 px-4">Muchas (epidemias)</td>
+                                <td class="text-center py-3 px-4 text-rose-400">Aumento</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/50">
+                                <td class="py-3 px-4">Desigualdad (riqueza)</td>
+                                <td class="text-center py-3 px-4">Mínima</td>
+                                <td class="text-center py-3 px-4">Alta</td>
+                                <td class="text-center py-3 px-4 text-rose-400">Aumento</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN LÍNEA DE TIEMPO -->
+        <section id="timeline" class="hidden space-y-6">
+            <div class="glass-panel rounded-2xl p-6 mt-4">
+                <h2 class="text-2xl font-bold text-amber-400 mb-6">⏳ Línea de Tiempo: Hitos de la Etapa Ágrafa</h2>
+                
+                <div class="relative">
+                    <!-- Línea central -->
+                    <div class="absolute left-8 md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-stone-600 via-amber-600 to-amber-400 md:-translate-x-0.5"></div>
+                    
+                    <div class="space-y-8">
+                        <!-- Evento 1 -->
+                        <div class="relative flex flex-col md:flex-row items-start gap-4">
+                            <div class="md:w-1/2 md:text-right md:pr-8 hidden md:block">
+                                <h3 class="font-bold text-stone-300">2.500.000 a.C.</h3>
+                                <p class="text-sm text-slate-400">Inicio de la Etapa Ágrafa (Paleolítico Inferior)</p>
+                            </div>
+                            <div class="timeline-dot w-16 h-16 rounded-full bg-stone-700 border-4 border-stone-500 flex items-center justify-center z-10 shrink-0 pulse-glow">
+                                <span class="text-2xl">🪨</span>
+                            </div>
+                            <div class="md:w-1/2 md:pl-8">
+                                <h3 class="font-bold text-stone-300 md:hidden">2.500.000 a.C.</h3>
+                                <p class="text-sm text-slate-400 md:hidden mb-2">Inicio de la Etapa Ágrafa</p>
+                                <div class="bg-stone-900/50 rounded-lg p-4 border border-stone-700">
+                                    <p class="text-sm text-slate-300"><strong>Olduvayense:</strong> Primeros <em>Homo habilis</em> fabrican herramientas de piedra toscas (choppers). Viven en sabanas africanas. <span class="text-amber-400/70 text-xs block mt-1">Inicio de la historia humana, aunque sin escritura</span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Evento 2 -->
+                        <div class="relative flex flex-col md:flex-row items-start gap-4">
+                            <div class="md:w-1/2 md:text-right md:pr-8">
+                                <h3 class="font-bold text-stone-300">500.000 a.C.</h3>
+                                <p class="text-sm text-slate-400">Paleolítico Medio</p>
+                                <div class="bg-stone-900/50 rounded-lg p-4 border border-stone-700 mt-2 hidden md:block">
+                                    <p class="text-sm text-slate-300"><strong>Musteriense:</strong> <em>Homo neanderthalensis</em>. Técnica Levallois. Primeros entierros rituales. Uso sistemático del fuego. <span class="text-amber-400/70 text-xs block mt-1">Primeras evidencias de pensamiento simbólico</span></p>
+                                </div>
+                            </div>
+                            <div class="timeline-dot w-16 h-16 rounded-full bg-stone-600 border-4 border-stone-400 flex items-center justify-center z-10 shrink-0">
+                                <span class="text-2xl">🔥</span>
+                            </div>
+                            <div class="md:w-1/2 md:pl-8 md:hidden">
+                                <h3 class="font-bold text-stone-300">500.000 a.C.</h3>
+                                <p class="text-sm text-slate-400 mb-2">Paleolítico Medio</p>
+                                <div class="bg-stone-900/50 rounded-lg p-4 border border-stone-700">
+                                    <p class="text-sm text-slate-300"><strong>Musteriense:</strong> <em>Homo neanderthalensis</em>. Técnica Levallois. Primeros entierros rituales.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Evento 3 -->
+                        <div class="relative flex flex-col md:flex-row items-start gap-4">
+                            <div class="md:w-1/2 md:text-right md:pr-8 hidden md:block">
+                                <h3 class="font-bold text-stone-300">40.000 a.C.</h3>
+                                <p class="text-sm text-slate-400">Paleolítico Superior</p>
+                            </div>
+                            <div class="timeline-dot w-16 h-16 rounded-full bg-stone-500 border-4 border-stone-300 flex items-center justify-center z-10 shrink-0">
+                                <span class="text-2xl">🎨</span>
+                            </div>
+                            <div class="md:w-1/2 md:pl-8">
+                                <h3 class="font-bold text-stone-300 md:hidden">40.000 a.C.</h3>
+                                <p class="text-sm text-slate-400 md:hidden mb-2">Paleolítico Superior</p>
+                                <div class="bg-stone-900/50 rounded-lg p-4 border border-stone-700">
+                                    <p class="text-sm text-slate-300"><em>Homo sapiens</em>. Arte rupestre (Altamira, Lascaux). Instrumentos de hueso y asta. Colonización de América y Australia. <span class="text-amber-400/70 text-xs block mt-1">Arte como fuente histórica: narrativas visuales de su mundo</span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Evento 4 - TRANSICIÓN -->
+                        <div class="relative flex flex-col md:flex-row items-start gap-4">
+                            <div class="md:w-1/2 md:text-right md:pr-8">
+                                <h3 class="font-bold text-amber-300">10.000 a.C.</h3>
+                                <p class="text-sm text-amber-400">Revolución Agrícola</p>
+                                <div class="bg-amber-900/30 rounded-lg p-4 border border-amber-700 mt-2 hidden md:block">
+                                    <p class="text-sm text-slate-300"><strong>Neolítico:</strong> Domesticación de trigo, cebada, ovejas y cabras en Creciente Fértil. Primeras aldeas permanentes (Jericó, Çatalhöyük). <span class="text-amber-400/70 text-xs block mt-1">Fin de la etapa ágrafa paleolítica, inicio de la ágrafa neolítica</span></p>
+                                </div>
+                            </div>
+                            <div class="timeline-dot w-16 h-16 rounded-full bg-amber-600 border-4 border-amber-400 flex items-center justify-center z-10 shrink-0 pulse-glow">
+                                <span class="text-2xl">🌾</span>
+                            </div>
+                            <div class="md:w-1/2 md:pl-8 md:hidden">
+                                <h3 class="font-bold text-amber-300">10.000 a.C.</h3>
+                                <p class="text-sm text-amber-400 mb-2">Revolución Agrícola</p>
+                                <div class="bg-amber-900/30 rounded-lg p-4 border border-amber-700">
+                                    <p class="text-sm text-slate-300"><strong>Neolítico:</strong> Domesticación en Creciente Fértil. Primeras aldeas permanentes.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Evento 5 -->
+                        <div class="relative flex flex-col md:flex-row items-start gap-4">
+                            <div class="md:w-1/2 md:text-right md:pr-8 hidden md:block">
+                                <h3 class="font-bold text-amber-300">5.000 a.C.</h3>
+                                <p class="text-sm text-amber-400">Neolítico Avanzado</p>
+                            </div>
+                            <div class="timeline-dot w-16 h-16 rounded-full bg-amber-700 border-4 border-amber-500 flex items-center justify-center z-10 shrink-0">
+                                <span class="text-2xl">🏛️</span>
+                            </div>
+                            <div class="md:w-1/2 md:pl-8">
+                                <h3 class="font-bold text-amber-300 md:hidden">5.000 a.C.</h3>
+                                <p class="text-sm text-amber-400 md:hidden mb-2">Neolítico Avanzado</p>
+                                <div class="bg-amber-900/30 rounded-lg p-4 border border-amber-700">
+                                    <p class="text-sm text-slate-300">Megálitos (Stonehenge), cerámica decorada, tejido, metalurgia del cobre. Surgimiento de jefaturas y religiones organizadas. <span class="text-amber-400/70 text-xs block mt-1">Complejidad social que anticipa las primeras ciudades</span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Evento 6 -->
+                        <div class="relative flex flex-col md:flex-row items-start gap-4">
+                            <div class="md:w-1/2 md:text-right md:pr-8">
+                                <h3 class="font-bold text-amber-200">3.000 a.C.</h3>
+                                <p class="text-sm text-amber-300">Fin de la Etapa Ágrafa</p>
+                                <div class="bg-amber-900/30 rounded-lg p-4 border border-amber-600 mt-2 hidden md:block">
+                                    <p class="text-sm text-slate-300"><strong>Edad de los Metales:</strong> Bronce y escritura cuneiforme. Primeras ciudades-estado (Sumeria, Egipto). <span class="text-emerald-400 text-xs block mt-1">✓ Aparece la escritura: nace la "Historia documentada"</span></p>
+                                </div>
+                            </div>
+                            <div class="timeline-dot w-16 h-16 rounded-full bg-amber-800 border-4 border-amber-400 flex items-center justify-center z-10 shrink-0">
+                                <span class="text-2xl">⚱️</span>
+                            </div>
+                            <div class="md:w-1/2 md:pl-8 md:hidden">
+                                <h3 class="font-bold text-amber-200">3.000 a.C.</h3>
+                                <p class="text-sm text-amber-300 mb-2">Fin de la Etapa Ágrafa</p>
+                                <div class="bg-amber-900/30 rounded-lg p-4 border border-amber-600">
+                                    <p class="text-sm text-slate-300"><strong>Edad de los Metales:</strong> Bronce y escritura. Primeras ciudades-estado. <span class="text-emerald-400 text-xs block mt-1">✓ Aparece la escritura</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Navegación entre secciones
+        function showSection(section) {
+            ['concepto', 'comparador', 'transicion', 'datos', 'timeline'].forEach(s => {
+                document.getElementById(s).classList.add('hidden');
+                document.getElementById('btn-' + s).classList.remove('bg-amber-600', 'text-white');
+                document.getElementById('btn-' + s).classList.add('bg-slate-700');
+            });
+            document.getElementById(section).classList.remove('hidden');
+            document.getElementById('btn-' + section).classList.remove('bg-slate-700');
+            document.getElementById('btn-' + section).classList.add('bg-amber-600', 'text-white');
+            
+            if (section === 'datos') initCharts();
+        }
+
+        // Inicializar botón activo
+        document.getElementById('btn-concepto').classList.add('bg-amber-600', 'text-white');
+        document.getElementById('btn-concepto').classList.remove('bg-slate-700');
+
+        // Simulador de Transición
+        function updateTransition(value) {
+            const label = document.getElementById('transitionLabel');
+            const cards = document.getElementById('transitionCards');
+            const percentage = parseInt(value);
+            
+            label.textContent = `Transición: ${percentage}%`;
+            
+            let estado, economia, sociedad;
+            
+            if (percentage < 25) {
+                estado = "🏕️ Bandas nómadas de cazadores";
+                economia = "🦌 Caza mayor (mamuts, ciervos) + recolección";
+                sociedad = "👥 Igualitaria, sin jefes, 20-30 personas";
+            } else if (percentage < 50) {
+                estado = "🏘️ Primeros campamentos semipermanentes";
+                economia = "🌾 Experimentos con cultivos silvestres";
+                sociedad = "👥 Grupos más grandes, primeros líderes informales";
+            } else if (percentage < 75) {
+                estado = "🏡 Aldeas con casas de adobe";
+                economia = "🌾 Agricultura incipiente + caza complementaria";
+                sociedad = "👥 Especialización: agricultores, cazadores, curanderos";
+            } else {
+                estado = "🏛️ Asentamientos permanentes con murallas";
+                economia = "🌾 Agricultura intensiva + ganadería + trueque";
+                sociedad = "👥 Jerarquías claras: jefes, sacerdotes, guerreros, artesanos";
+            }
+            
+            cards.innerHTML = `
+                <div class="glass-panel rounded-xl p-5 border-l-4 border-amber-500">
+                    <h4 class="text-amber-400 font-bold mb-2 text-sm uppercase">Organización Espacial</h4>
+                    <p class="text-slate-300 text-lg">${estado}</p>
+                </div>
+                <div class="glass-panel rounded-xl p-5 border-l-4 border-emerald-500">
+                    <h4 class="text-emerald-400 font-bold mb-2 text-sm uppercase">Sistema Económico</h4>
+                    <p class="text-slate-300 text-lg">${economia}</p>
+                </div>
+                <div class="glass-panel rounded-xl p-5 border-l-4 border-purple-500">
+                    <h4 class="text-purple-400 font-bold mb-2 text-sm uppercase">Estructura Social</h4>
+                    <p class="text-slate-300 text-lg">${sociedad}</p>
+                </div>
+            `;
+        }
+
+        // Inicializar simulador
+        updateTransition(0);
+
+        // Gráficos con Chart.js
+        let chartsInitialized = false;
+        
+        function initCharts() {
+            if (chartsInitialized) return;
+            chartsInitialized = true;
+
+            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.borderColor = '#334155';
+
+            // Población
+            new Chart(document.getElementById('popChart'), {
+                type: 'line',
+                data: {
+                    labels: ['2.5M a.C.', '500K a.C.', '100K a.C.', '50K a.C.', '10K a.C.', '5K a.C.', '3K a.C.'],
+                    datasets: [{
+                        label: 'Población mundial (millones)',
+                        data: [0.001, 0.1, 0.5, 1, 5, 20, 50],
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { type: 'logarithmic' } }
+                }
+            });
+
+            // Especialización Paleolítico
+            new Chart(document.getElementById('workChartPaleo'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cazadores-Recolectores', 'Artesanos', 'Chamanes/Rituales', 'Cuidado infantil', 'Otros'],
+                    datasets: [{
+                        data: [75, 8, 5, 10, 2],
+                        backgroundColor: ['#78716c', '#a8a29e', '#d6d3d1', '#a8a29e', '#d6d3d1'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '55%',
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+
+            // Especialización Neolítico
+            new Chart(document.getElementById('workChartNeo'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Agricultores', 'Pastores/Ganaderos', 'Artesanos', 'Sacerdotes/Jefes', 'Guerreros', 'Comerciantes'],
+                    datasets: [{
+                        data: [45, 20, 12, 8, 7, 8],
+                        backgroundColor: ['#b45309', '#d97706', '#8b5cf6', '#f59e0b', '#ef4444', '#06b6d4'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '55%',
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+
+            // Alimentación
+            new Chart(document.getElementById('foodChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Carne de caza', 'Pescado', 'Frutos/raíces', 'Cereales', 'Carne doméstica', 'Lácteos'],
+                    datasets: [{
+                        label: 'Paleolítico',
+                        data: [40, 20, 40, 0, 0, 0],
+                        backgroundColor: '#78716c'
+                    }, {
+                        label: 'Neolítico',
+                        data: [10, 5, 15, 50, 15, 5],
+                        backgroundColor: '#b45309'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { x: { stacked: false }, y: { beginAtZero: true } }
+                }
+            });
+
+            // Complejidad social
+            new Chart(document.getElementById('socialChart'), {
+                type: 'radar',
+                data: {
+                    labels: ['Jerarquías', 'Especialización', 'Comercio', 'Conflictos', 'Tecnología', 'Arte'],
+                    datasets: [{
+                        label: 'Paleolítico',
+                        data: [10, 15, 5, 20, 25, 30],
+                        borderColor: '#78716c',
+                        backgroundColor: 'rgba(120, 113, 108, 0.2)'
+                    }, {
+                        label: 'Neolítico',
+                        data: [70, 80, 60, 75, 85, 70],
+                        borderColor: '#b45309',
+                        backgroundColor: 'rgba(180, 83, 9, 0.2)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: { r: { beginAtZero: true, max: 100 } }
+                }
+            });
+
+            // Salud
+            new Chart(document.getElementById('healthChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Enfermedades infecciosas', 'Parasitosis', 'Deficiencias nutricionales', 'Traumatismos', 'Enfermedades crónicas'],
+                    datasets: [{
+                        label: 'Paleolítico',
+                        data: [15, 20, 10, 40, 5],
+                        backgroundColor: '#78716c'
+                    }, {
+                        label: 'Neolítico',
+                        data: [60, 45, 35, 25, 15],
+                        backgroundColor: '#b45309'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    scales: { x: { beginAtZero: true } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
